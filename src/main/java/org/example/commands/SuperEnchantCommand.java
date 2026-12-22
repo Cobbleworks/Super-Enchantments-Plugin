@@ -1,5 +1,6 @@
 package org.example.commands;
 
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -99,6 +100,10 @@ public class SuperEnchantCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length >= 1 && args[0].equalsIgnoreCase("book")) {
+            return giveBook(sender, label, args);
+        }
+
         if (!(sender instanceof Player)) {
             sender.sendMessage(ChatColor.RED + "This command can only be used by players.");
             return true;
@@ -122,6 +127,7 @@ public class SuperEnchantCommand implements CommandExecutor, TabCompleter {
             player.sendMessage(ChatColor.RED + "Usage:");
             player.sendMessage(ChatColor.GOLD + "/" + label + " <Enchantment> [Level]" + ChatColor.WHITE + " - Apply vanilla enchantment");
             player.sendMessage(ChatColor.GOLD + "/" + label + " customs <CustomEnchantment> [Level]" + ChatColor.WHITE + " - Apply custom enchantment");
+            player.sendMessage(ChatColor.GOLD + "/" + label + " book <CustomEnchantment> [Level] [Player]" + ChatColor.WHITE + " - Create an enchanted book");
             return false;
         }
 
@@ -226,8 +232,86 @@ public class SuperEnchantCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    private boolean giveBook(CommandSender sender, String label, String[] args) {
+        if (args.length < 2 || args.length > 4) {
+            sender.sendMessage(ChatColor.RED + "Usage: /" + label + " book <CustomEnchantment> [Level] [Player]");
+            return true;
+        }
+
+        Optional<CustomEnchantment> found = customEnchantmentManager.getCustomEnchantment(args[1]);
+        if (!found.isPresent()) {
+            sender.sendMessage(ChatColor.RED + "Custom enchantment '" + args[1] + "' not found.");
+            return true;
+        }
+
+        CustomEnchantment enchantment = found.get();
+        int level = enchantment.getMaxLevel();
+        if (args.length >= 3) {
+            try {
+                level = Integer.parseInt(args[2]);
+            } catch (NumberFormatException e) {
+                level = 0;
+            }
+            if (level < 1 || level > enchantment.getMaxLevel()) {
+                sender.sendMessage(ChatColor.RED + "The level must be a number between 1 and " + enchantment.getMaxLevel() + ".");
+                return true;
+            }
+        }
+
+        Player target;
+        if (args.length == 4) {
+            target = Bukkit.getPlayerExact(args[3]);
+            if (target == null) {
+                sender.sendMessage(ChatColor.RED + "Player '" + args[3] + "' is not online.");
+                return true;
+            }
+        } else if (sender instanceof Player) {
+            target = (Player) sender;
+        } else {
+            sender.sendMessage(ChatColor.RED + "Name a player: /" + label + " book <CustomEnchantment> <Level> <Player>");
+            return true;
+        }
+
+        ItemStack book = customEnchantmentManager.createBook(enchantment, level);
+        target.getInventory().addItem(book).values()
+                .forEach(leftover -> target.getWorld().dropItem(target.getLocation(), leftover));
+
+        String bookName = ChatColor.GOLD + enchantment.getDisplayName() + " " + level + ChatColor.GREEN;
+        target.sendMessage(ChatColor.GREEN + "You received an enchanted book with " + bookName
+                + ". Combine it with an item in an anvil.");
+        if (target != sender) {
+            sender.sendMessage(ChatColor.GREEN + "Gave " + target.getName() + " an enchanted book with " + bookName + ".");
+        }
+        return true;
+    }
+
+    private List<String> completeBook(String[] args) {
+        List<String> options = new ArrayList<>();
+        if (args.length == 2) {
+            options.addAll(customEnchantmentManager.getAllCustomEnchantmentNames());
+        } else if (args.length == 3) {
+            customEnchantmentManager.getCustomEnchantment(args[1]).ifPresent(enchantment -> {
+                for (int i = 1; i <= enchantment.getMaxLevel(); i++) {
+                    options.add(String.valueOf(i));
+                }
+            });
+        } else if (args.length == 4) {
+            Bukkit.getOnlinePlayers().forEach(online -> options.add(online.getName()));
+        }
+
+        String partial = args[args.length - 1].toLowerCase();
+        return options.stream()
+                .filter(option -> option.toLowerCase().startsWith(partial))
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (args.length >= 2 && args[0].equalsIgnoreCase("book")) {
+            return completeBook(args);
+        }
+
         if (!(sender instanceof Player)) {
             return Collections.emptyList();
         }
@@ -236,15 +320,11 @@ public class SuperEnchantCommand implements CommandExecutor, TabCompleter {
         ItemStack item = player.getInventory().getItemInMainHand();
 
         if (args.length == 1) {
-            if (item.getType().isAir()) {
-                return Collections.emptyList();
-            }
-
             String partial = args[0].toLowerCase();
             List<String> suggestions = new ArrayList<>();
-            suggestions.addAll(enchantmentManager.getAvailableEnchantments(item));
-
-            if ("customs".startsWith(partial)) {
+            suggestions.add("book");
+            if (!item.getType().isAir()) {
+                suggestions.addAll(enchantmentManager.getAvailableEnchantments(item));
                 suggestions.add("customs");
             }
 

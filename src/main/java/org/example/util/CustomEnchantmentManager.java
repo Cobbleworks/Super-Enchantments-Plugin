@@ -1,6 +1,8 @@
 package org.example.util;
 
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -20,12 +22,19 @@ import java.util.Optional;
  */
 public class CustomEnchantmentManager {
 
+    private static final String BOOK_HINT = "Combine with an item in an anvil";
+
     private final SuperEnchantments plugin;
     private final Map<String, CustomEnchantment> customEnchantments;
+    // Kept apart from the item keys so that holding a book never triggers its enchantment.
+    private final NamespacedKey bookEnchantmentKey;
+    private final NamespacedKey bookLevelKey;
 
     public CustomEnchantmentManager(SuperEnchantments plugin) {
         this.plugin = plugin;
         this.customEnchantments = new HashMap<>();
+        this.bookEnchantmentKey = new NamespacedKey(plugin, "book_enchantment");
+        this.bookLevelKey = new NamespacedKey(plugin, "book_level");
         initializeCustomEnchantments();
     }
 
@@ -105,6 +114,51 @@ public class CustomEnchantmentManager {
         return result;
     }
 
+    public ItemStack createBook(CustomEnchantment enchantment, int level) {
+        return storeInBook(new ItemStack(Material.ENCHANTED_BOOK), enchantment, level);
+    }
+
+    /**
+     * Returns a copy of the enchanted book that holds the given custom enchantment.
+     */
+    public ItemStack storeInBook(ItemStack book, CustomEnchantment enchantment, int level) {
+        ItemStack result = book.clone();
+        ItemMeta meta = result.getItemMeta();
+        if (meta == null) {
+            return result;
+        }
+
+        PersistentDataContainer dataContainer = meta.getPersistentDataContainer();
+        dataContainer.set(bookEnchantmentKey, PersistentDataType.STRING, enchantment.getName());
+        dataContainer.set(bookLevelKey, PersistentDataType.INTEGER, level);
+
+        List<String> lore = withoutEnchantmentLines(meta.getLore());
+        lore.add(ChatColor.GRAY + enchantment.getDisplayName() + " " + getRomanNumeral(level));
+        lore.add(ChatColor.DARK_GRAY + BOOK_HINT);
+        meta.setLore(lore);
+        result.setItemMeta(meta);
+        return result;
+    }
+
+    public Optional<StoredEnchantment> getStoredEnchantment(ItemStack book) {
+        if (book == null || book.getType() != Material.ENCHANTED_BOOK) {
+            return Optional.empty();
+        }
+
+        ItemMeta meta = book.getItemMeta();
+        if (meta == null) {
+            return Optional.empty();
+        }
+
+        PersistentDataContainer dataContainer = meta.getPersistentDataContainer();
+        String name = dataContainer.get(bookEnchantmentKey, PersistentDataType.STRING);
+        Integer level = dataContainer.get(bookLevelKey, PersistentDataType.INTEGER);
+        if (name == null || level == null || level < 1) {
+            return Optional.empty();
+        }
+        return getCustomEnchantment(name).map(enchantment -> new StoredEnchantment(enchantment, level));
+    }
+
     private void removeAllCustomEnchantments(ItemStack item) {
         if (item == null || item.getType().isAir()) {
             return;
@@ -123,28 +177,28 @@ public class CustomEnchantmentManager {
 
         List<String> lore = meta.getLore();
         if (lore != null) {
-            List<String> newLore = new ArrayList<>();
-
-            for (String line : lore) {
-                String strippedLine = ChatColor.stripColor(line);
-                boolean isCustomEnchantment = false;
-
-                for (CustomEnchantment enchantment : customEnchantments.values()) {
-                    if (strippedLine.startsWith(enchantment.getDisplayName())) {
-                        isCustomEnchantment = true;
-                        break;
-                    }
-                }
-
-                if (!isCustomEnchantment) {
-                    newLore.add(line);
-                }
-            }
-
+            List<String> newLore = withoutEnchantmentLines(lore);
             meta.setLore(newLore.isEmpty() ? null : newLore);
         }
 
         item.setItemMeta(meta);
+    }
+
+    private List<String> withoutEnchantmentLines(List<String> lore) {
+        List<String> remaining = new ArrayList<>();
+        if (lore == null) {
+            return remaining;
+        }
+
+        for (String line : lore) {
+            String strippedLine = ChatColor.stripColor(line);
+            boolean generated = strippedLine.equals(BOOK_HINT) || customEnchantments.values().stream()
+                    .anyMatch(enchantment -> strippedLine.startsWith(enchantment.getDisplayName()));
+            if (!generated) {
+                remaining.add(line);
+            }
+        }
+        return remaining;
     }
 
     public int getCustomEnchantmentLevel(ItemStack item, String enchantmentName) {
@@ -206,6 +260,28 @@ public class CustomEnchantmentManager {
             case 4: return "IV";
             case 5: return "V";
             default: return String.valueOf(number);
+        }
+    }
+
+    /**
+     * The custom enchantment and level held by an enchanted book.
+     */
+    public static final class StoredEnchantment {
+
+        private final CustomEnchantment enchantment;
+        private final int level;
+
+        private StoredEnchantment(CustomEnchantment enchantment, int level) {
+            this.enchantment = enchantment;
+            this.level = level;
+        }
+
+        public CustomEnchantment getEnchantment() {
+            return enchantment;
+        }
+
+        public int getLevel() {
+            return level;
         }
     }
 }

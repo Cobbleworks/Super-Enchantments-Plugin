@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
+### Added
+
+- **Custom Enchantment Books**: `/superenchant book <enchantment> [level] [player]` creates an enchanted book for any custom enchantment, also from the console
+- **Anvil Support**: Books apply their enchantment to compatible items in an anvil, and two equal books merge into the next level
+- **Configurable Anvil Cost**: `books.anvil-cost-per-level` sets the experience cost
+
 ## [1.0.2] - 2026-04-28
 
 Super Enchantments v1.0.2 delivers stability improvements and maintenance fixes following the initial release.

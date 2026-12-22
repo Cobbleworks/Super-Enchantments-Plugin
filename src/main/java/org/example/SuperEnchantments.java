@@ -5,6 +5,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.example.commands.EnchantListCommand;
 import org.example.commands.SuperEnchantCommand;
 import org.example.listeners.CustomEnchantmentListener;
+import org.example.listeners.EnchantmentBookListener;
 import org.example.util.CustomEnchantmentManager;
 import org.example.util.EnchantmentManager;
 
@@ -30,6 +31,7 @@ public class SuperEnchantments extends JavaPlugin {
         getCommand("enchantlist").setExecutor(new EnchantListCommand(this));
 
         getServer().getPluginManager().registerEvents(new CustomEnchantmentListener(this), this);
+        getServer().getPluginManager().registerEvents(new EnchantmentBookListener(this), this);
 
         getLogger().info("SuperEnchantments has been enabled!");
     }

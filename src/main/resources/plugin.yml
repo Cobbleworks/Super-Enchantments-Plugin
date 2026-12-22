@@ -7,7 +7,7 @@ website: https://github.com/Cobbleworks/Super-Enchantments-Plugin
 commands:
   superenchant:
     description: Add enchantments above normal maximum and custom enchantments
-    usage: /superenchant <Enchantment> <Level>
+    usage: /superenchant <Enchantment> [Level] | customs <CustomEnchantment> [Level] | book <CustomEnchantment> [Level] [Player]
     aliases: [senchant, se]
     permission: superenchantments.use
   enchantlist:

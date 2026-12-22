@@ -3,6 +3,11 @@
 # Whether to display cooldown messages
 cooldown-display-enabled: true
 
+# Custom enchantment books
+books:
+  # Experience levels an anvil charges per enchantment level (survival anvils refuse 40 or more in total)
+  anvil-cost-per-level: 3
+
 # ArrowStorm Settings
 arrowstorm:
   cooldown-base: 6

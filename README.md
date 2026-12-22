@@ -16,6 +16,7 @@ Super Enchantments is an open-source Minecraft plugin that extends the vanilla e
 
 - **Enhanced Vanilla Enchanting:** Apply vanilla enchantments at levels 1..255 (unsafe application enabled)
 - **Nine Custom Enchantments:** Custom combat/utility enchantments with trigger events, particles, sounds, and per-player cooldown behavior
+- **Custom Enchantment Books:** Create enchanted books for the custom enchantments by command; players store, trade, and drop them like any item and apply them in an anvil
 - **Smart Item Compatibility:** Automatic compatibility checking ensures only valid enchantments are suggested for the item currently held in hand
 - **Context-Aware Tab Completion:** Intelligent tab completion shows only applicable enchantments based on the held item type
 - **Configurable Cooldowns:** Built-in cooldown system with optional chat notifications when a custom enchantment is on cooldown
@@ -44,6 +45,7 @@ Super Enchantments is an open-source Minecraft plugin that extends the vanilla e
 6. [How It Works](#how-it-works)
     - [Vanilla Enchantments](#vanilla-enchantments)
     - [Custom Enchantments](#custom-enchantments)
+    - [Custom Enchantment Books](#custom-enchantment-books)
 7. [Custom Enchantments](#custom-enchantments-1)
 8. [Player Commands](#player-commands)
 9. [Permissions](#permissions)
@@ -103,6 +105,7 @@ All settings are in `plugins/SuperEnchantments/config.yml`.
 | Key | Default | Description |
 |-----|---------|-------------|
 | `cooldown-display-enabled` | `true` | Show cooldown messages when abilities are still on cooldown |
+| `books.anvil-cost-per-level` | `3` | Experience levels an anvil charges per level of a custom enchantment book |
 | `arrowstorm.cooldown-base` | `6` | Base cooldown in seconds |
 | `arrowstorm.cooldown-reduction` | `1` | Cooldown reduction per level |
 | `arrowstorm.arrow-count-base` | `1` | Base arrow count |
@@ -167,6 +170,18 @@ All settings are in `plugins/SuperEnchantments/config.yml`.
 
 Custom enchantments are stored in item persistent data under a namespaced key. The `EnchantmentManager` reads this data on every relevant event trigger - right-click for activation enchantments, entity damage for on-hit enchantments - and fires the corresponding ability if the item is held and the per-player cooldown has expired. Cooldown state is tracked in memory per player UUID and per enchantment type. If `cooldown-display-enabled` is `true`, players receive a chat message when they attempt to use an enchantment that is still cooling down.
 
+### **Custom Enchantment Books**
+
+`/superenchant book <enchantment> [level] [player]` creates an enchanted book that holds a custom enchantment. It is a normal item: it can be dropped, picked up, traded, and kept in chests. Holding it does not trigger the enchantment.
+
+To use a book, put the item in the first anvil slot and the book in the second. No permission is needed for this step.
+
+- The item must be one the enchantment can be applied to (see the table below) and must not be stacked.
+- An item holds one custom enchantment. A book with a different one replaces it; the anvil shows the result before you take it.
+- Two equal levels combine into the next level, up to the maximum. This works for an item and a book, and for two books.
+- A book can hold vanilla enchantments as well; the anvil then applies both.
+- The anvil charges `books.anvil-cost-per-level` experience levels per enchantment level, plus the usual cost for earlier anvil work.
+
 ## **Custom Enchantments**
 
 | Enchantment | Max Level | Trigger | Can Apply To |
@@ -187,6 +202,7 @@ Custom enchantments are stored in item persistent data under a namespaced key. T
 |---------|-----------|-------------|
 | `/superenchant <enchantment> [level]` | `superenchantments.use` | Apply a vanilla enchantment to the held item |
 | `/superenchant customs <enchantment> [level]` | `superenchantments.use` | Apply a custom enchantment to the held item |
+| `/superenchant book <enchantment> [level] [player]` | `superenchantments.use` | Create an enchanted book with a custom enchantment; the console must name level and player |
 | `/enchantlist` | `superenchantments.list` | Show all applicable enchantments for the held item |
 | `/superenchant togglecooldown` | `superenchantments.admin` | Toggle cooldown notification messages |
 
@@ -197,6 +213,7 @@ Custom enchantments are stored in item persistent data under a namespaced key. T
 ```
 /superenchant sharpness 100           - Apply Sharpness 100 to the held weapon
 /superenchant customs arrow_storm 3   - Apply Arrow Storm level 3 to the held item
+/superenchant book frostbite 3         - Create a Frostbite III book
 /superenchant efficiency 255          - Apply maximum Efficiency to the held tool
 /enchantlist                          - Show which enchantments can be applied to the held item
 ```
