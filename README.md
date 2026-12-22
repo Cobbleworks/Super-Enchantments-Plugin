@@ -302,10 +302,10 @@ The screenshots below demonstrate Super Enchantments Plugin in action, showcasin
   </tr>
   <tr>
     <th>Super Enchantments - Frostbite Hit</th>
-    <th>Super Enchantments - Arrow Storm Faint</th>
+    <th>Super Enchantments - Frostbite Book</th>
   </tr>
   <tr>
     <td><a href="https://github.com/Cobbleworks/Super-Enchantments-Plugin/raw/main/images/screenshot-frostbite-hit.png" target="_blank" rel="noopener noreferrer"><img src="https://github.com/Cobbleworks/Super-Enchantments-Plugin/raw/main/images/screenshot-frostbite-hit.png" alt="Enemy hit by Frostbite enchantment" width="450"></a></td>
-    <td><a href="https://github.com/Cobbleworks/Super-Enchantments-Plugin/raw/main/images/screenshot-arrow-storm-faint.png" target="_blank" rel="noopener noreferrer"><img src="https://github.com/Cobbleworks/Super-Enchantments-Plugin/raw/main/images/screenshot-arrow-storm-faint.png" alt="Arrow Storm causing enemy to faint and drop loot" width="450"></a></td>
+    <td><a href="https://github.com/Cobbleworks/Super-Enchantments-Plugin/raw/main/images/screenshot-enchantment-book.png" target="_blank" rel="noopener noreferrer"><img src="https://github.com/Cobbleworks/Super-Enchantments-Plugin/raw/main/images/screenshot-enchantment-book.png" alt="Frostbite book created by command in a Japanese-style town" width="450"></a></td>
   </tr>
 </table>
