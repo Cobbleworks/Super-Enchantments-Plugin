@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/plugin-banner.png" alt="Cobbleworks - Super Enchantments Plugin banner" width="818" />
+  <img src="images/plugin-logo.png" alt="Cobbleworks - Super Enchantments Plugin artwork" width="256" height="256" />
 </p>
 <h1 align="center">Cobbleworks - Super Enchantments Plugin</h1>
 <p align="center">
